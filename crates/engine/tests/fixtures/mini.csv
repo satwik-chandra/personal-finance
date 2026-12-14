@@ -1,0 +1,5 @@
+Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+Card Payment,Current,2026-01-05 20:59:12,2026-01-06 12:22:02,Domino's pizza,-28.49,0.00,EUR,COMPLETED,532.25
+Charge,Current,2026-01-02 01:24:53,2026-01-02 01:24:53,Metal plan fee,0.00,15.99,EUR,COMPLETED,752.27
+Interest,Deposit,2026-07-16 03:36:21,2026-07-16 03:36:21,"Net Interest Paid to 'Instant Access Savings' for Jul 16, 2026",1.57,0.52,EUR,COMPLETED,1250.19
+Card Payment,Current,2026-01-06 18:52:30,2026-01-07 05:07:23,Neighbourhood Cafe,-17.00,0.00,EUR,REVERTED,529.45

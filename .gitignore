@@ -1,0 +1,40 @@
+# Rust
+/target/
+
+# Node
+node_modules/
+ui/dist/
+.vite/
+
+# Private data — never commit (kept local; *.example.yaml are the templates)
+statements/
+categories.yaml
+exceptions.yaml
+profile.yaml
+my_context.md
+PLAN.md
+Images/
+
+# Frozen personal statement + goldens (regenerate locally, see README)
+crates/engine/tests/fixtures/parity_statement.csv
+crates/engine/tests/golden/
+
+# Machine-local toolchain config (contains absolute paths)
+.cargo/config.toml
+
+# Editor / scratch backups
+*.before-*
+*.before-*/
+server.log
+server.err
+
+# Python legacy (retired)
+*.pyc
+__pycache__/
+budget_dashboard.html
+dashboard_data.json
+insights.json
+
+# OS
+.DS_Store
+Thumbs.db

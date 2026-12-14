@@ -1,0 +1,424 @@
+# categories.yaml — classification rules and merchant lookups.
+#
+# Rules are evaluated top-to-bottom against every transaction; the first match
+# wins. Edit this file to reclassify a merchant or add a new rule; the Python
+# doesn't need to change.
+#
+# ---------------------------------------------------------------------------
+# Rule schema
+# ---------------------------------------------------------------------------
+# Each rule is:
+#
+#   - name: <human label, for readability only>
+#     when:
+#       type: <string>                   Type equals this
+#       type_in: [<string>, ...]         Type is one of these
+#       desc_contains: <string>          lower(Description) contains this substring
+#       desc_contains_all: [<s1>, <s2>]  lower(Description) contains all of these
+#       desc_contains_any_of_list: <name>  contains any keyword from a named list
+#                                           at the top level (e.g. `internal_keywords`)
+#     # AND exactly one of:
+#     category: <string>                 assign this category
+#     action: merchant_lookup            look up merchant in `merchants`
+#     fallback: <string>                 (with `action: merchant_lookup`) category
+#                                        to use if no merchant substring matches
+#
+# All `when` conditions inside a rule are ANDed. `desc_contains*` matches are
+# lowercase substrings.
+# ---------------------------------------------------------------------------
+
+internal_keywords:
+  - pocket
+  - instant access savings
+
+rules:
+  - name: Bank charges (Metal plan fee, stamp duty, etc.)
+    when: {type: Charge}
+    category: Bank Fees
+
+  # Self-funding / internal conversions — never income, never spend.
+  - name: ATM cash withdrawals (type ATM, not Card Payment)
+    when: {desc_contains: "cash withdrawal at"}
+    category: Cash & Withdrawals
+
+  # Replace "your name" with the name on your own other bank account.
+  - name: Self-transfer to own account elsewhere
+    when: {desc_contains: "to your name"}
+    category: Internal Transfer
+
+  - name: Google Pay top-up (self-funding)
+    when: {desc_contains: "google pay top-up"}
+    category: Internal Transfer
+
+  - name: Currency exchange (internal)
+    when: {desc_contains: "exchanged to"}
+    category: Internal Transfer
+
+  # Transfer-typed purchases (SEPA "To X") — merchant lookup never runs
+  # for these (not Card Payments), so they need explicit rules.
+  - name: Ryanair flights (SEPA)
+    when: {desc_contains: "ryanair"}
+    category: Travel
+
+  - name: Specsavers
+    when: {desc_contains: "specsavers"}
+    category: Health
+
+  - name: VFS Global (visa processing)
+    when: {desc_contains: "vfs global"}
+    category: Government & Fees
+
+  - name: Kokoro
+    when: {desc_contains: "kokoro"}
+    category: Dining & Takeaway
+
+  - name: Solovair
+    when: {desc_contains: "solovair"}
+    category: Shopping
+  # Your landlord / letting agent. Replace with however rent appears on
+  # your statement (the keyword list is ANDed, all lowercase).
+  - name: Rent — letting agent
+    when: {desc_contains_all: [rent, your letting agent]}
+    category: Rent
+
+  # Housemate rent share — incoming only. Folded into the Rent category so
+  # it nets against gross rent in every total / chart. Positive amount →
+  # negative spend under the new signed-spend aggregation. Outgoing
+  # transfers TO the housemate stay as Personal Transfer.
+  # The engine pairs each share with the rent payment that precedes it by
+  # ≤35 days and nets them (see "Rent netting" in the README).
+  - name: Housemate rent share (incoming)
+    when:
+      desc_contains_all: ["transfer from", "housemate full name"]
+    category: Rent
+
+  - name: Card spend — merchant lookup, else Other Card Spend
+    when: {type_in: [Card Payment, Card Refund]}
+    action: merchant_lookup
+    fallback: Other Card Spend
+
+  - name: Internal transfers between pockets
+    when: {desc_contains_any_of_list: internal_keywords}
+    category: Internal Transfer
+
+  - name: Salary keyword (kept for parity — currently dead after `pocket` rule)
+    when: {desc_contains: salary}
+    category: Salary
+
+  - name: Interest / Rewards
+    when: {type_in: [Interest, Reward]}
+    category: Interest / Savings
+
+  - name: Topup — treat as Other Income for now
+    when: {type: Topup}
+    category: Other Income
+
+  - name: Personal transfer (incoming)
+    when: {desc_contains: "transfer from"}
+    category: Personal Transfer
+
+  - name: Personal transfer (outgoing)
+    when: {desc_contains: "transfer to"}
+    category: Personal Transfer
+
+# ---------------------------------------------------------------------------
+# Merchant lookup — substring match on lower(Description). First match wins.
+# A key starting with "=" (e.g. "=nearby") must equal the whole description.
+# Order matters when substrings overlap — put more-specific keys first.
+# ---------------------------------------------------------------------------
+merchants:
+  # Groceries
+  tesco: Groceries
+  spar: Groceries
+  dunnes stores: Groceries
+  centra: Groceries
+  lc dulin: Groceries
+  buymie: Groceries
+
+  # Dining & Takeaway
+  deliveroo: Dining & Takeaway
+  swiggy: Dining & Takeaway
+  apache pizza: Dining & Takeaway
+  domino's pizza: Dining & Takeaway
+  mcdonald's: Dining & Takeaway
+  mad egg: Dining & Takeaway
+  brother hubbard: Dining & Takeaway
+  metro cafe: Dining & Takeaway
+  travel cafe: Dining & Takeaway
+  starbucks: Dining & Takeaway
+  hyderabadi kitchen: Dining & Takeaway
+  maneki: Dining & Takeaway
+  hadi foods: Dining & Takeaway
+  the mayson: Dining & Takeaway
+  o regans bar: Dining & Takeaway
+  whelan's: Dining & Takeaway
+  mackenzie's: Dining & Takeaway
+  kehoe's: Dining & Takeaway
+  kehoes pub: Dining & Takeaway
+  the bleeding horse: Dining & Takeaway
+  the george: Dining & Takeaway
+  sinnott: Dining & Takeaway
+  tst di luca: Dining & Takeaway
+  b gustto: Dining & Takeaway
+
+  # Transport
+  transport for ireland: Transport
+  free now: Transport
+  freenow: Transport
+
+  # Utilities
+  pinergy: Utilities
+  three: Utilities
+  global e.tottenham: Utilities
+
+  # Shopping
+  amazon: Shopping
+  zara: Shopping
+  lifestyle: Shopping
+  rare rabbit: Shopping
+  whsmith: Shopping
+  butlers chocolates: Shopping
+  currys: Shopping
+  ikea: Shopping
+  brown thomas: Shopping
+  vape shop: Shopping
+  gandharva loka: Shopping
+
+  # Subscriptions
+  google one: Subscriptions
+  google play: Subscriptions
+  steam: Subscriptions
+
+  # Travel
+  airbnb: Travel
+  booking.com: Travel
+  ryanair: Travel
+
+  # Government & Fees
+  department of justice: Government & Fees
+
+  # ---- Added 2026-12-08: merchants that were falling into Other Card Spend.
+  # Checked against web listings (cafés, restaurants, pubs, shops). ----
+
+  # Dining & Takeaway — cafés, restaurants, pubs
+  carved: Dining & Takeaway          # sandwich/takeaway café, not a shop
+  pig and heifer: Dining & Takeaway  # New York-style deli café
+  lilian's: Dining & Takeaway
+  sano pizza: Dining & Takeaway
+  di luca: Dining & Takeaway
+  doolally: Dining & Takeaway        # Indian restaurant
+  daata: Dining & Takeaway           # Pakistani restaurant
+  share korea: Dining & Takeaway     # Korean restaurant
+  nomo foods: Dining & Takeaway      # Nomo Ramen
+  mj wright: Dining & Takeaway       # pub & eating rooms
+  marqette: Dining & Takeaway        # Dublin Airport bar/restaurant
+  surge coffee: Dining & Takeaway
+  costa coffee: Dining & Takeaway
+  cassidy's: Dining & Takeaway
+  st lukes wine tavern: Dining & Takeaway
+  indian vibe: Dining & Takeaway
+  the ferryman: Dining & Takeaway
+  the patriots inn: Dining & Takeaway
+  del-fino: Dining & Takeaway
+  the ramen bar: Dining & Takeaway
+  good world restaurant: Dining & Takeaway
+  gourmet burger kitchen: Dining & Takeaway
+  keoghs cafe: Dining & Takeaway
+  sprout & co: Dining & Takeaway
+  yoi ramen: Dining & Takeaway
+  bunsen: Dining & Takeaway
+  doyles: Dining & Takeaway
+  boojum: Dining & Takeaway
+  the boss restaurant: Dining & Takeaway
+  the cake cafe: Dining & Takeaway
+  chaplins bar: Dining & Takeaway
+  the druid's chair: Dining & Takeaway
+  kennedy's pub: Dining & Takeaway
+  the queens dalkey: Dining & Takeaway
+  kfc: Dining & Takeaway
+  salsa authentic: Dining & Takeaway
+  the pepperpot: Dining & Takeaway
+  wall & keogh: Dining & Takeaway
+  blue's tearooms: Dining & Takeaway
+  wetherspoons: Dining & Takeaway
+  brewdog: Dining & Takeaway
+  kc peaches: Dining & Takeaway
+  anseo: Dining & Takeaway
+  mcguinness of camden: Dining & Takeaway
+  blanchfield's pub: Dining & Takeaway
+  pret: Dining & Takeaway
+  bambino: Dining & Takeaway
+  offbeat donut: Dining & Takeaway
+  the music cafe: Dining & Takeaway
+  kaph: Dining & Takeaway
+  beanhive coffee: Dining & Takeaway
+  bryans coffee: Dining & Takeaway
+  papi chulo: Dining & Takeaway
+  fireaway: Dining & Takeaway
+  gelato: Dining & Takeaway
+
+  # Groceries
+  lidl: Groceries
+  fresh the good food market: Groceries
+  avenue supermarts: Groceries      # DMart
+  mace: Groceries
+
+  # Shopping
+  h&m: Shopping
+  esmokestore: Shopping
+  levi's: Shopping
+  converse: Shopping
+  jockey: Shopping
+  holland & barrett: Shopping
+  puma: Shopping
+  conns cameras: Shopping
+  forest essentials: Shopping
+  calvin klein: Shopping
+  temu: Shopping
+  mohanlal sons: Shopping
+  tower records: Shopping
+  etsy.com: Shopping
+  goodhood: Shopping
+  westside: Shopping
+  pantaloons: Shopping
+  irish socksciety: Shopping
+  maktus: Shopping                  # Irish gift products
+  eason: Shopping
+  carrolls irish gifts: Shopping
+  phone house: Shopping
+  waterstones: Shopping
+  penneys: Shopping
+  søstrene grene: Shopping
+  john henchy: Shopping
+  avoca: Shopping
+  flower stall: Shopping
+  flowers there: Shopping
+  last corner shop: Shopping
+  mystic ireland: Shopping
+  electro repair centre: Shopping
+  g2a: Shopping
+
+  # Subscriptions
+  claude: Subscriptions
+  openrouter: Subscriptions
+  youtube: Subscriptions
+
+  # Health
+  st. vincent's private hospital: Health
+  boots: Health
+
+  # Transport
+  uber: Transport
+  irish rail: Transport
+  transport for london: Transport
+  national transport authority: Transport
+
+  # Travel
+  gmr airports: Travel
+  clayton hotels: Travel
+
+  # Government & Fees
+  bls consular: Government & Fees
+  uk visas and immigration: Government & Fees
+
+  # Entertainment — cinema, events, attractions
+  cineworld: Entertainment
+  omniplex: Entertainment
+  bigtree entertainment: Entertainment   # BookMyShow
+  dines dubxmas box off: Entertainment   # event box office
+  3arena: Entertainment
+  dublin zoo: Entertainment
+  pottery painting: Entertainment
+
+  # Personal Care
+  barber: Personal Care
+
+  # Insurance
+  axa: Insurance
+
+  # Education
+  eth zürich: Education
+
+  # More Dining & Takeaway (checked online)
+  tucker reillys: Dining & Takeaway      # Camden Street pub
+  carriage food services: Dining & Takeaway  # workplace canteen caterer
+
+  # Convenience store / fuel
+  circle k: Groceries
+
+  # Spend in a foreign country — merchants only you would know.
+  au small finance bank: India Spend
+  transak: India Spend
+  mc mnl3z36t: India Spend
+  barry mdd93gt3: India Spend
+  randeep singh: India Spend
+  jp dean ventur: India Spend
+  "=nearby": India Spend            # exact name only, so "Nearby Café" is not caught
+  r k enterprises: India Spend
+  baqkanos: India Spend
+  clarity check: India Spend
+
+  # ---- Automatic keyword rules — keep these LAST. ----
+  # Anything not matched by name above is sorted by words in the merchant
+  # name, so new cafés, restaurants, pharmacies etc. need no manual entry.
+  # Unmatched card spend still falls back to Other Card Spend.
+  café: Dining & Takeaway
+  cafe: Dining & Takeaway
+  coffee: Dining & Takeaway
+  espresso: Dining & Takeaway
+  restaurant: Dining & Takeaway
+  bistro: Dining & Takeaway
+  brasserie: Dining & Takeaway
+  eatery: Dining & Takeaway
+  kitchen: Dining & Takeaway
+  pizza: Dining & Takeaway
+  pizzeria: Dining & Takeaway
+  burger: Dining & Takeaway
+  ramen: Dining & Takeaway
+  sushi: Dining & Takeaway
+  noodle: Dining & Takeaway
+  kebab: Dining & Takeaway
+  chipper: Dining & Takeaway
+  takeaway: Dining & Takeaway
+  bakery: Dining & Takeaway
+  bakehouse: Dining & Takeaway
+  patisserie: Dining & Takeaway
+  donut: Dining & Takeaway
+  tearoom: Dining & Takeaway
+  tavern: Dining & Takeaway
+  brewery: Dining & Takeaway
+  " pub": Dining & Takeaway
+  " grill": Dining & Takeaway
+  " deli": Dining & Takeaway
+  supermarket: Groceries
+  supermart: Groceries
+  grocer: Groceries
+  pharmacy: Health
+  chemist: Health
+  hospital: Health
+  clinic: Health
+  dental: Health
+  medical: Health
+  taxi: Transport
+  hotel: Travel
+  hostel: Travel
+  duty free: Travel
+  airport: Travel
+  airways: Travel
+  airlines: Travel
+  visa: Government & Fees
+  cinema: Entertainment
+  theatre: Entertainment
+  ticketmaster: Entertainment
+  box office: Entertainment
+  museum: Entertainment
+  bowling: Entertainment
+  " zoo": Entertainment
+  salon: Personal Care
+  hairdress: Personal Care
+  insurance: Insurance
+  university: Education
+  college: Education
+
+# Catch-all when no rule and no merchant matches.
+default_category: Other

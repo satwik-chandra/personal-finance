@@ -1,0 +1,48 @@
+# profile.yaml — YOUR targets and context. Copy to `profile.yaml`, then edit;
+# the Goals and Budgets panes and the Tax timeline read from it. Nothing here
+# is a statement figure — those all come from statements/*.csv.
+
+# Emergency fund: months of income to hold in Instant Access Savings.
+# Target = this many months × your median monthly income (from statements).
+emergency_fund_months: 6
+
+# Savings-rate target, % of income.
+savings_rate_target_pct: 30
+
+# Sinking funds: upcoming costs to save toward. Set month + your estimate.
+sinking_funds:
+  - name: Holiday
+    month: 2027-06
+    estimate_eur: 1500
+  - name: Car service
+    month: 2027-03
+    estimate_eur: 300
+
+# Monthly budget targets per category (€). Over/under shown vs actual spend.
+budgets:
+  Rent: 1200
+  Groceries: 300
+  Dining & Takeaway: 250
+  Transport: 100
+  Utilities: 150
+  Subscriptions: 30
+
+# Tax-year context (factual timeline only — no rates computed here; relief
+# figures live in the engine's verified tax cards).
+tax_year: 2026
+employments:
+  - employer: Employer A
+    from: 2024-09
+    to: 2026-07
+  - employer: Employer B
+    from: 2026-09-01
+    to: null
+
+# Personal notes shown on the Tax view cards. Keyed by card `id` in
+# crates/engine/src/tax_reliefs.json; overrides `your_situation`,
+# `how_to_claim` and/or `estimated_value_eur` for that card. Keep personal
+# figures here rather than in the shared cards.
+# tax_notes:
+#   pension_relief:
+#     estimated_value_eur: 3000
+#     your_situation: "On a €60,000 gross salary, headroom is €9,000/year (15% × €60k)."

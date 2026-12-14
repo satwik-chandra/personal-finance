@@ -1,0 +1,33 @@
+# exceptions.yaml — one-off / exceptional / capital transactions.
+#
+# Flagged rows still show in the month totals ("what I actually spent"), but
+# the dashboard's "Exclude one-offs" toggle removes them from the trajectory
+# bars, the trend chart, and every month-over-month comparison ("typical
+# month"). Flagged rows also get a small badge in the Transactions view.
+#
+# Each entry needs a `reason` (short label shown in the UI) plus one or more
+# match conditions. All conditions are ANDed. desc_contains is required —
+# every other field just narrows the match.
+#
+# Match schema:
+#   desc_contains: <substring>              lower(Description) contains this  (REQUIRED)
+#   date: YYYY-MM-DD                        exact Completed Date
+#   date_range: [YYYY-MM-DD, YYYY-MM-DD]    inclusive
+#   amount: <float>                         exact signed Amount match (±0.01)
+#   min_abs_amount: <float>                 |Amount| >= this
+#
+# Use date or amount when the merchant appears in multiple normal transactions
+# and you only want to flag one specific row (e.g. Amazon — 14 normal small
+# orders + one €519 outlier).
+
+exceptions:
+  - desc_contains: "airline name"
+    reason: "Holiday flights (June 2026)"
+
+  - desc_contains: "amazon"
+    date: "2026-06-16"
+    amount: -518.55
+    reason: "One-off big Amazon order"
+
+  - desc_contains: "department of justice"
+    reason: "Government / visa fee"

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "rent_tax_credit",
+    "name": "Rent Tax Credit",
+    "value_summary": "€1,000/year cap for single tenants (20% of rent paid)",
+    "estimated_value_eur": 1000.0,
+    "your_situation": "The credit is 20% of rent paid, capped at €1,000/year for a single tenant — the cap is reached at €5,000 of qualifying rent.",
+    "how_to_claim": "myAccount → PAYE Services → Manage Your Tax → add Rent Tax Credit for each year. RTB-registered tenancy required.",
+    "deadline": "4 years after tax year end. The 2022 window closes 31 Dec 2026.",
+    "notes": [
+      "Retro-claim 2022 (€500), 2023 (€500), 2024 (€750), 2025 (€1,000) if not yet claimed — up to €2,750 back in one myAccount session.",
+      "Credit is extended to end of 2028."
+    ],
+    "source": {
+      "label": "revenue.ie — Rent Tax Credit: How much can you claim?",
+      "url": "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/rent-credit/how-much-claim.aspx"
+    },
+    "verified": true,
+    "verified_on": "2026-08-07"
+  },
+  {
+    "id": "pension_relief",
+    "name": "Pension Contribution Relief (under 30)",
+    "value_summary": "15% of net relevant earnings, capped at €115,000 salary",
+    "estimated_value_eur": null,
+    "your_situation": "Headroom is 15% of net relevant earnings (under 30). Relief is at your marginal rate, on income tax only — not USC or PRSI.",
+    "how_to_claim": "Open a PRSA with a broker (get 2–3 quotes on AMC + allocation charge). Contributions via payroll are relieved at source; lump-sum backdated contributions claimed via myAccount.",
+    "deadline": "For a 2026 backdated lump-sum PRSA contribution: 31 Oct 2027 (15 Nov 2027 if filing via ROS).",
+    "notes": [
+      "Framework, not a product recommendation — PRSA charges are heavily negotiable at your contribution level.",
+      "Contributions above the 15% cap don't get relief but can be carried forward."
+    ],
+    "source": {
+      "label": "revenue.ie — Tax relief limits on pension contributions",
+      "url": "https://www.revenue.ie/en/jobs-and-pensions/pension/relief/tax-relief-limits.aspx"
+    },
+    "verified": true,
+    "verified_on": "2026-08-07"
+  },
+  {
+    "id": "remote_working_relief",
+    "name": "Remote Working (e-worker) Relief",
+    "value_summary": "30% of allowable heating + electricity + broadband, apportioned to WFH days",
+    "estimated_value_eur": null,
+    "your_situation": "Illustration: €2,000/year in eligible utilities and 3 WFH days/week (≈156 days) → relief base = (2000 × 156 ÷ 365) × 30% ≈ €256 → ~€102 in your pocket at the 40% band. Actual number depends on bills in your name.",
+    "how_to_claim": "myAccount → PAYE Services → Receipts Tracker to upload utility receipts, then claim under Remote Working Relief in Tax Credits & Reliefs.",
+    "deadline": "4 years after tax year end.",
+    "notes": [
+      "Only heating, electricity, and broadband qualify.",
+      "Any employer WFH allowance must be deducted from the claim."
+    ],
+    "source": {
+      "label": "revenue.ie — How to calculate allowable remote working costs",
+      "url": "https://www.revenue.ie/en/jobs-and-pensions/eworking/calculate-allowable-remote-working-costs.aspx"
+    },
+    "verified": true,
+    "verified_on": "2026-08-07"
+  },
+  {
+    "id": "med1",
+    "name": "Health Expenses (Med 1)",
+    "value_summary": "20% standard-rate refund on qualifying medical expenses",
+    "estimated_value_eur": null,
+    "your_situation": "Only prescription items qualify — over-the-counter items don't unless prescribed. Illustration: ~€80 of prescription spend this year → ~€16 back at the 20% standard rate.",
+    "how_to_claim": "myAccount → PAYE Services → Manage Your Tax → Health Expenses (Med 1). Keep original receipts for 6 years.",
+    "deadline": "4 years after tax year end.",
+    "notes": [
+      "Over-the-counter items don't qualify unless prescribed.",
+      "Nicotine Replacement Therapy on prescription qualifies; retail vape products don't."
+    ],
+    "source": {
+      "label": "revenue.ie — Health expenses",
+      "url": "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/health-and-age/health-expenses/index.aspx"
+    },
+    "verified": true,
+    "verified_on": "2026-08-07"
+  },
+  {
+    "id": "mid_year_emergency_tax",
+    "name": "Mid-year Employer Change / Emergency Tax Check",
+    "value_summary": "Process, no fixed value — refund possible if PAYE was overpaid",
+    "estimated_value_eur": null,
+    "your_situation": "If a new employer doesn't have your RPN on the first payslip after a mid-year change, you'll be emergency-taxed; the refund usually auto-corrects within 1–2 pay cycles once the RPN transfers. A mid-year change may also justify filing a Form 12 after year end.",
+    "how_to_claim": "After the first payslip from the new employer: myAccount → PAYE Services → Manage Your Tax to check RPN status. If overtaxed, request an updated RPN or file Form 12 after year end.",
+    "deadline": "Form 12 for TY 2026 can be filed 1 Jan 2027 onward.",
+    "notes": [
+      "No specific relief to claim — this is a defensive check against overpayment."
+    ],
+    "source": {
+      "label": "revenue.ie — myAccount PAYE Services",
+      "url": "https://www.revenue.ie/en/jobs-and-pensions/index.aspx"
+    },
+    "verified": true,
+    "verified_on": "2026-08-07"
+  }
+]
