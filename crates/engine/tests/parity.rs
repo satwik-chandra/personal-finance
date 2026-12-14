@@ -38,8 +38,8 @@ fn maybe_update_golden(name: &str, value: &Value) {
     }
 }
 
-/// Private local inputs: your `categories.yaml` / `exceptions.yaml` and the
-/// frozen statement fixture. None of them are committed, so on a fresh
+/// Local inputs: your `categories.yaml` / `exceptions.yaml` and a frozen
+/// statement fixture. They are not part of the repository, so on a fresh
 /// clone the parity tests skip instead of failing.
 struct LocalInputs {
     config: engine::config::Config,
@@ -57,7 +57,7 @@ fn local_inputs() -> Option<LocalInputs> {
         root.join("crates/engine/tests/golden/golden_insights.json"),
     ];
     if let Some(missing) = paths.iter().find(|p| !p.exists()) {
-        eprintln!("skipped: private parity inputs not present ({})", missing.display());
+        eprintln!("skipped: parity inputs not present ({})", missing.display());
         return None;
     }
     let config = engine::config::load_config(&paths[0]).expect("categories.yaml loads");

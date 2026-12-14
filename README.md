@@ -129,15 +129,16 @@ full gross.
 
 ## Privacy
 
-This repo is built to hold real financial data without leaking it:
+Your financial data never leaves your machine:
 
-- `statements/`, `categories.yaml`, `exceptions.yaml`, `profile.yaml`, the
-  frozen statement fixture and the golden files are **gitignored**. The
-  committed `*.example.yaml` files are templates with no personal data.
-- Tax relief cards in `crates/engine/src/tax_reliefs.json` carry only generic
-  figures; anything personal goes in `profile.yaml` → `tax_notes`.
-- No network access at runtime: the server binds `127.0.0.1`, fonts are
-  bundled, and there are no API keys or environment variables.
+- Statements and configuration (`statements/`, `categories.yaml`,
+  `exceptions.yaml`, `profile.yaml`) stay on disk and are read locally; the
+  engine has no network access.
+- The server binds to `127.0.0.1` only, fonts are bundled, and there are no
+  accounts, cloud services, API keys or environment variables.
+- Tax relief figures live in data files with their revenue.ie source and a
+  `verified_on` date; anything specific to your situation is kept in your own
+  `profile.yaml` (`tax_notes`).
 
 ## Tests
 
@@ -149,10 +150,11 @@ cargo test --workspace
   recurring cadence, stats helpers. They use the committed `mini.csv` fixture
   and `categories.example.yaml`, so they pass on a fresh clone.
 - **Golden parity tests** (`crates/engine/tests/parity.rs`): freeze the full
-  dashboard payload and insights for a real statement. They need your private
-  fixture (`crates/engine/tests/fixtures/parity_statement.csv`), goldens and
-  YAML configs; when those are absent the tests skip with a message rather
-  than fail. After an intended semantics change, regenerate deliberately:
+  dashboard payload and insights for a real statement. They run against a
+  statement fixture (`crates/engine/tests/fixtures/parity_statement.csv`),
+  goldens and YAML configs that you supply; when those are absent the tests
+  skip with a message rather than fail. After an intended semantics change,
+  regenerate deliberately:
 
   ```
   UPDATE_GOLDEN=1 cargo test -p engine   # rewrites tests/golden/*.json
@@ -173,7 +175,7 @@ cd ui && npm run dev              # terminal 2: Vite on 5173, proxies /api
 If you build on `x86_64-pc-windows-gnu`, rustup's self-contained `dlltool`
 can't build raw-dylib import libraries (no assembler). Install MSYS2
 mingw-w64 binutils and point rustc at its dlltool via a machine-local
-`.cargo/config.toml` (gitignored):
+`.cargo/config.toml`:
 
 ```
 [target.x86_64-pc-windows-gnu]
