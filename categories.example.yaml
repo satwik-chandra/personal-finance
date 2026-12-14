@@ -346,17 +346,11 @@ merchants:
   # Convenience store / fuel
   circle k: Groceries
 
-  # Spend in a foreign country — merchants only you would know.
-  au small finance bank: India Spend
-  transak: India Spend
-  mc mnl3z36t: India Spend
-  barry mdd93gt3: India Spend
-  randeep singh: India Spend
-  jp dean ventur: India Spend
+  # Spend in a foreign country — list the merchants only you would know.
+  # A key starting with "=" must equal the whole description, so a generic
+  # word doesn't catch longer merchant names that contain it.
   "=nearby": India Spend            # exact name only, so "Nearby Café" is not caught
-  r k enterprises: India Spend
-  baqkanos: India Spend
-  clarity check: India Spend
+  foreign merchant name: India Spend
 
   # ---- Automatic keyword rules — keep these LAST. ----
   # Anything not matched by name above is sorted by words in the merchant

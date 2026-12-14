@@ -24,10 +24,10 @@ exceptions:
   - desc_contains: "airline name"
     reason: "Holiday flights (June 2026)"
 
-  - desc_contains: "amazon"
+  - desc_contains: "big online retailer"
     date: "2026-06-16"
-    amount: -518.55
-    reason: "One-off big Amazon order"
+    amount: -500.00
+    reason: "One-off big order"
 
   - desc_contains: "department of justice"
     reason: "Government / visa fee"
